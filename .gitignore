@@ -34,3 +34,8 @@ kubeconfig
 .idea/
 .DS_Store
 Thumbs.db
+
+# Documentation and diagrams
+*.md
+*.excalidraw
+*.svg

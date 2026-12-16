@@ -13,9 +13,11 @@ spec:
     metadata:
       labels:
         app: sandbox
+        component: api
     spec:
+      serviceAccountName: resource-manager
       containers:
-      - image:  sandbox:latest
+      - image: sandbox:start-v1
         imagePullPolicy: IfNotPresent
         name:  main-sandbox-container
         resources:
