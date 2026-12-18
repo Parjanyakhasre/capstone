@@ -17,7 +17,7 @@ spec:
     spec:
       serviceAccountName: resource-manager
       containers:
-      - image: sandbox:start-v1
+      - image: sandbox:preview-ready-v1
         imagePullPolicy: IfNotPresent
         name:  main-sandbox-container
         resources:
