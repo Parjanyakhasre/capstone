@@ -7,7 +7,8 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-  - http:
+  - host: localhost  
+    http:
       paths:
       - pathType: Prefix
         path: "/api/sandbox"
@@ -18,6 +19,17 @@ spec:
               number: 80
 
   - host: "*.preview.localhost"
+    http:
+      paths:
+      - pathType: Prefix
+        path: "/"
+        backend:
+          service:
+            name: router-service
+            port:
+              number: 80
+
+  - host: "*.agent.localhost"
     http:
       paths:
       - pathType: Prefix

@@ -7,9 +7,23 @@ export async function createPod(sandboxId) {
             labels: {
                 app: 'sandbox-preview',
                 sandboxId: sandboxId,
-            },
+            }
         },
         spec: {
+            volumes: [
+                {
+                    name: 'workspace-volume',
+                    emptyDir: {}
+                }
+            ],
+            // Seed the shared volume before it covers the template's /workspace.
+            initContainers: [{
+                name: 'seed-workspace',
+                image: 'template:latest',
+                imagePullPolicy: 'IfNotPresent',
+                command: ['sh', '-c', 'cp -a /workspace/. /seed/'],
+                volumeMounts: [{ name: 'workspace-volume', mountPath: '/seed' }]
+            }],
             containers: [
                 {
                     image: 'template:latest',
@@ -20,9 +34,31 @@ export async function createPod(sandboxId) {
                         limits: { cpu: '500m', memory: '1Gi' },
                         requests: { cpu: '250m', memory: '500Mi' },
                     },
+                    volumeMounts: [
+                        {
+                            name: 'workspace-volume',
+                            mountPath: '/workspace'
+                        }
+                    ]
                 },
-            ],
-        },
+                {
+                    image: 'agent',
+                    imagePullPolicy: 'IfNotPresent',
+                    name: 'agent-container',
+                    ports: [{ containerPort: 3000, name: 'agent-http' }],
+                    resources: {
+                        limits: { cpu: '500m', memory: '1Gi' },
+                        requests: { cpu: '250m', memory: '500Mi' },
+                    },
+                    volumeMounts: [
+                        {
+                            name: 'workspace-volume',
+                            mountPath: '/workspace'
+                        }
+                    ]
+                }
+            ]
+        }
     }
 
     const response = await k8sCoreV1Api.createNamespacedPod({
